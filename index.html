@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:'Inter',sans-serif;font-size:15px;color:#1a1a1a;background:#fafaf8;min-height:100vh}
+body{font-family:'Inter',sans-serif;font-size:15px;color:#1a1a1a;background:#fafaf8;min-height:100vh;overscroll-behavior:contain}
 button,input,textarea{font-family:'Inter',sans-serif;font-size:inherit}
 #listView,#editorView{width:100%;max-width:680px;margin:0 auto}
 #editorView{display:none}
@@ -213,7 +213,7 @@ function openNote(id){
 
 function renderFooter(n){
   var tags = n.tags.map(function(t){ return '<span class="ed-tag" onclick="removeTag(\''+esc(t)+'\')">'+esc(t)+' ×</span>'; }).join('');
-  var wc = n.body.replace(/\s/g,'').length;
+  var wc = n.body.length;
   var dt = new Date(n.updatedAt).toLocaleDateString('ja-JP',{month:'short',day:'numeric'});
   document.getElementById('editorFooter').innerHTML = tags
     + '<button class="ed-tag-add" onclick="addTag()">+ tag</button>'
@@ -225,8 +225,11 @@ function queueSave(){ clearTimeout(timer); timer = setTimeout(flush, 400); }
 function flush(){
   var n = notes.filter(function(x){ return x.id===cid; })[0];
   if(!n) return;
-  n.title = document.getElementById('noteTitle').value;
-  n.body = document.getElementById('noteBody').value;
+  var title = document.getElementById('noteTitle').value;
+  var body = document.getElementById('noteBody').value;
+  if(title === n.title && body === n.body) return;
+  n.title = title;
+  n.body = body;
   n.updatedAt = Date.now();
   saveToStorage();
   renderFooter(n);
@@ -254,7 +257,10 @@ function togglePin(){
   pb.textContent = n.pinned ? 'Pinned' : 'Pin';
 }
 function addTag(){
-  var t = prompt('Tag:');
+  var all = [];
+  notes.forEach(function(note){ note.tags.forEach(function(tag){ if(all.indexOf(tag)<0) all.push(tag); }); });
+  var hint = all.length ? 'Tag: (' + all.join(', ') + ')' : 'Tag:';
+  var t = prompt(hint);
   if(!t||!t.trim()) return;
   var n = notes.filter(function(x){ return x.id===cid; })[0];
   if(!n||n.tags.indexOf(t.trim())>=0) return;
@@ -265,6 +271,10 @@ function removeTag(t){
   if(!n) return;
   n.tags = n.tags.filter(function(x){ return x!==t; }); saveToStorage(); renderFooter(n);
 }
+
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape' && document.getElementById('editorView').style.display==='block') goList();
+});
 
 loadFromStorage();
 render();
