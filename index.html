@@ -174,7 +174,7 @@ function fmt(ts){
   if(d<604800)return Math.floor(d/86400)+'d ago';
   return new Date(ts).toLocaleDateString('ja-JP',{month:'short',day:'numeric'});
 }
-function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;').replace(/"/g,'&quot;'); }
 
 function render(){
   var q = document.getElementById('search').value.toLowerCase();
